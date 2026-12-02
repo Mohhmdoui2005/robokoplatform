@@ -2,7 +2,7 @@
 // Caches ONLY the app shell: static assets (JS, CSS, HTML, icons)
 // NEVER caches Supabase API responses or any live data.
 
-const CACHE_NAME = 'roboko-app-shell-v2';
+const CACHE_NAME = 'roboko-app-shell-v3'; // Bump version on deploy
 
 // Assets to cache on install (will be updated on each build)
 // This is a static list; for production, consider Workbox or build-time injection
@@ -75,12 +75,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Cache-first for app shell assets (/assets/*, *.js, *.css, *.html, *.svg, *.png)
+  // 3. NETWORK-FIRST for index.html (navigation) — always get fresh hashes
+  const isNavigation = event.request.mode === 'navigate' || requestUrl.pathname === '/index.html';
+
+  if (isNavigation) {
+    event.respondWith(
+      fetch(event.request)
+        .then(networkResponse => {
+          if (networkResponse.ok) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match('/index.html')) // Offline fallback
+    );
+    return;
+  }
+
+  // 4. Cache-first for app shell static assets (/assets/*, *.js, *.css, etc.)
   const isStaticAsset = 
     requestUrl.pathname.startsWith('/assets/') ||
     requestUrl.pathname.startsWith('/icons/') ||
-    requestUrl.pathname === '/' ||
-    requestUrl.pathname === '/index.html' ||
     requestUrl.pathname === '/manifest.json' ||
     requestUrl.pathname.endsWith('.js') ||
     requestUrl.pathname.endsWith('.css') ||
@@ -93,7 +109,6 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match(event.request).then(cachedResponse => {
         return cachedResponse || fetch(event.request).then(networkResponse => {
-          // Cache new static assets dynamically
           if (networkResponse.ok) {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
@@ -105,9 +120,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Network-only for everything else (dynamic pages, API calls, etc.)
+  // 5. Network-only for everything else
   event.respondWith(fetch(event.request).catch(() => {
-    // Offline fallback: serve cached index.html for navigation requests
     if (event.request.mode === 'navigate') {
       return caches.match('/index.html');
     }
@@ -116,7 +130,6 @@ self.addEventListener('fetch', (event) => {
 });
 
 // --- Update Detection ---
-// Notify clients when a new SW is ready
 self.addEventListener('message', (event) => {
   if (event.data === 'skipWaiting') {
     self.skipWaiting();
