@@ -537,7 +537,7 @@ async function handle(
       }
 
       return ok({ userId, email, password, role, arenaId })
-
+    }
     case 'bulk_create_accounts': {
       const requestedIds = Array.isArray(body.teamIds)
         ? new Set(body.teamIds.filter((id): id is string => typeof id === 'string'))
