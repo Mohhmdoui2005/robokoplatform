@@ -1,0 +1,7 @@
+project_id = "roboko-platform"
+
+# The function verifies the caller's JWT itself with the admin client, so the
+# platform-level check is disabled. This keeps CORS preflight requests simple
+# and gives us one consistent JSON error shape.
+[functions.admin-teams]
+verify_jwt = false

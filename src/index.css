@@ -1,0 +1,212 @@
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app
+ * type: Anton (display) + IBM Plex Sans (body), self-hosted in /public/fonts
+ * palette: cream paper · ink · wine accent · gold highlight (preserved from the original brand)
+ */
+@import "tailwindcss";
+
+/* Self-hosted, so the projector, the laptop and the phone render the same wordmark
+   and the event-day offline build never falls back to an OS font. */
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/ibm-plex-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/ibm-plex-sans-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/ibm-plex-sans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/ibm-plex-sans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans:
+    "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-display: "Anton", "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Cream paper */
+  --color-cream-50: #fdfaf3;
+  --color-cream-100: #f7f0e1;
+  --color-cream-200: #ede2cc;
+  --color-cream-300: #dccdb0;
+
+  /* Ink */
+  --color-ink-200: #cbbfae;
+  --color-ink-400: #8c7c6e;
+  --color-ink-500: #726356;
+  --color-ink-600: #5a4c42;
+  --color-ink-700: #3e332c;
+  --color-ink-800: #2b231e;
+  --color-ink-900: #1b1512;
+  --color-ink-950: #0a0604;
+
+  /* Deep red */
+  --color-brand-50: #fdf2ef;
+  --color-brand-100: #f7ddd9;
+  --color-brand-300: #e8a49d;
+  --color-brand-500: #c41a1a;
+  --color-brand-600: #a50000;
+  --color-brand-700: #8c0000;
+  --color-brand-800: #7a0000;
+  --color-brand-900: #5e0000;
+
+  /* Gold */
+  --color-gold-50: #fdf8ea;
+  --color-gold-100: #f5e9c4;
+  --color-gold-300: #e0c25e;
+  --color-gold-400: #c9a227;
+  --color-gold-500: #a88424;
+  --color-gold-600: #8a6818;
+  --color-gold-700: #6e5210;
+  --color-gold-800: #4f3a08;
+}
+
+:root {
+  /* Derived surfaces — no raw rgba in the app after this block. */
+  --wash-brand: color-mix(in oklab, var(--color-brand-600) 5%, transparent);
+  --wash-gold: color-mix(in oklab, var(--color-gold-400) 12%, transparent);
+  --rule-hairline: color-mix(in oklab, var(--color-ink-900) 4%, transparent);
+  --shadow-card:
+    0 1px 0 color-mix(in oklab, var(--color-ink-900) 5%, transparent),
+    0 10px 30px -24px color-mix(in oklab, var(--color-ink-900) 45%, transparent);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Anton only ships one weight; never let the browser fake a bolder one. */
+    font-synthesis-weight: none;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-cream-100);
+    background-image:
+      radial-gradient(1100px 520px at 12% -10%, var(--wash-brand), transparent 60%),
+      radial-gradient(900px 480px at 108% 0%, var(--wash-gold), transparent 55%),
+      repeating-linear-gradient(
+        0deg,
+        var(--rule-hairline) 0px,
+        var(--rule-hairline) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    color: var(--color-ink-800);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 3px;
+    /* Focus rings are never animated — they must exist at frame one. */
+    transition: none;
+  }
+
+  ::selection {
+    background-color: var(--color-gold-300);
+    color: var(--color-ink-900);
+  }
+}
+
+/* Motion floor: if the visitor asked for less, every animation stops.
+   Kept as a global rule so new components inherit it automatically. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print only the credential sheet, never the surrounding admin chrome. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    /* Real paper: white is correct here, and only here. */
+    background: #fff !important;
+    background-image: none !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 0;
+    color: var(--color-ink-900);
+    background: #fff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Scrollbar styling for big screen tables */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink-900);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gold-400);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold-300);
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-12-02T15:00:55.812Z",
+  "pages": {
+    "big-screen": {
+      "path": "/screen",
+      "role": "public",
+      "success": true,
+      "totalTimeMs": 4249,
+      "firstContentfulPaintMs": 1796,
+      "domContentLoadedMs": null,
+      "loadEventMs": null,
+      "totalBytes": 187775,
+      "jsBytes": 172356,
+      "cssBytes": 9092,
+      "requests": 17
+    },
+    "login": {
+      "path": "/login",
+      "role": "public",
+      "success": true,
+      "totalTimeMs": 1377,
+      "firstContentfulPaintMs": 884,
+      "domContentLoadedMs": null,
+      "loadEventMs": null,
+      "totalBytes": 1061,
+      "jsBytes": 113,
+      "cssBytes": 113,
+      "requests": 3
+    }
+  }
+}

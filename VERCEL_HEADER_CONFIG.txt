@@ -1,0 +1,7 @@
+// Vercel Configuration for Service Worker
+// This ensures the SW file itself is served with no aggressive caching.
+"headers": {
+  "sw.js": {
+    "Cache-Control": "no-cache, no-store, must-revalidate"
+  }
+}
